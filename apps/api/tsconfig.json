@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "strict": true, "module": "NodeNext", "target": "ES2023",
+    "skipLibCheck": true, "noEmit": true
+  },
+  "include": ["src"]
+}

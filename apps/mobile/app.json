@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Snowball",
+    "slug": "snowball",
+    "scheme": "snowball",
+    "version": "0.1.0",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "android": {
+      "package": "com.utkarshsinha.snowball"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "41741bea-f116-4309-819c-037670fb5128"
+      }
+    },
+    "owner": "com.utkarsh.dev"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@snowball/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "APP_VARIANT=development expo start --dev-client",
+    "start:go": "APP_VARIANT=development expo start --go",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-native-google-signin/google-signin": "^17.0.0",
+    "@snowball/shared": "workspace:*",
+    "expo": "~55.0.28",
+    "expo-constants": "~55.0.17",
+    "expo-crypto": "~55.0.19",
+    "expo-dev-client": "~55.0.41",
+    "expo-linking": "~55.0.17",
+    "expo-router": "~55.0.18",
+    "expo-secure-store": "~55.0.18",
+    "expo-status-bar": "~55.0.6",
+    "nativewind": "^4.2.1",
+    "react": "19.2.0",
+    "react-native": "0.83.10",
+    "react-native-css-interop": "0.2.7",
+    "react-native-reanimated": "4.2.1",
+    "react-native-safe-area-context": "~5.6.2",
+    "react-native-screens": "~4.23.0",
+    "react-native-worklets": "0.7.4"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "babel-preset-expo": "~55.0.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,19 @@
+name: snowball
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: snowball
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run bash setup.sh first}
+      POSTGRES_DB: snowball
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U snowball -d snowball"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  data: {}
