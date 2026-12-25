@@ -29,5 +29,6 @@ client_secret*.json
 *.dump
 *.sql.gz
 
+/SPEC.md
 /snowball-preview.json*
 /snowball-preview-trees.json*
