@@ -1,15 +1,27 @@
 {
   "expo": {
-    "name": "Snowball",
+    "name": "Loop",
     "slug": "snowball",
     "scheme": "snowball",
     "version": "0.1.0",
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A0A0A",
+          "image": "./assets/adaptive-icon.png",
+          "imageWidth": 180
+        }
+      ]
     ],
     "android": {
-      "package": "com.utkarshsinha.snowball"
+      "package": "com.utkarshsinha.snowball",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0A0A"
+      }
     },
     "extra": {
       "router": {},
@@ -17,6 +29,9 @@
         "projectId": "41741bea-f116-4309-819c-037670fb5128"
       }
     },
-    "owner": "com.utkarsh.dev"
+    "owner": "com.utkarsh.dev",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0A0A"
   }
 }

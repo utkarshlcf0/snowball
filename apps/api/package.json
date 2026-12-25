@@ -3,13 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env.local src/index.ts",
+    "dev": "tsx watch --env-file=../../.env --env-file-if-exists=.env.local src/index.ts",
     "typecheck": "tsc --noEmit",
-    "db:check": "node --env-file=../../.env --import tsx src/dbCheck/index.ts"
+    "test:auth": "node --env-file=../../.env --import tsx --test src/modules/auth/tests/index.ts",
+    "test:dashboard": "node --env-file=../../.env --import tsx --test src/modules/dashboard/tests/index.ts",
+    "test:topics": "node --env-file=../../.env --import tsx --test src/modules/topics/tests/index.ts",
+    "test:problems": "node --env-file=../../.env --import tsx --test src/modules/problems/tests/index.ts",
+    "db:check": "node --env-file=../../.env --import tsx src/dbCheck/index.ts",
+    "db:seed": "node --env-file=../../.env --import tsx src/seed/index.ts",
+    "check": "eslint . && pnpm typecheck",
+    "build": "prisma generate && pnpm --filter @snowball/shared check && pnpm check && tsc -p tsconfig.build.json"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@snowball/shared": "workspace:*",
     "express": "^5.1.0",
+    "google-auth-library": "^11.4.1",
+    "jose": "^6.3.1",
     "pg": "^8.16.3"
   },
   "devDependencies": {

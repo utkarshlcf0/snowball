@@ -6,12 +6,20 @@
     "node": "24.x"
   },
   "scripts": {
+    "dev": "bash dev.sh",
     "dev:api": "pnpm --filter @snowball/api dev",
     "dev:mobile": "pnpm --filter @snowball/mobile start",
     "dev:mobile:client": "pnpm dev:mobile",
     "dev:mobile:go": "pnpm --filter @snowball/mobile start:go",
     "typecheck": "pnpm -r typecheck",
+    "check": "pnpm -r check",
+    "build": "pnpm -r build",
     "check:expo": "pnpm --filter @snowball/mobile exec expo install --check",
     "check:db": "pnpm --filter @snowball/api db:check"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

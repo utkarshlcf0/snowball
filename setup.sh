@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true)" != "$(<.nvmrc)" ]]; then
+  echo "Run 'nvm install' from the Snowball root to activate Node $(<.nvmrc)." >&2
+  exit 1
+fi
+if ! command -v pnpm >/dev/null; then
+  echo "Run 'npm install -g $(node -p 'require("./package.json").packageManager')' first." >&2
+  exit 1
+fi
+node --version
+pnpm --version
+
 umask 077
 if [[ ! -e .env ]]; then
   secret=$(node -p "require('node:crypto').randomBytes(24).toString('hex')")
   printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=postgresql://snowball:%s@127.0.0.1:5433/snowball\n' "$secret" "$secret" > .env
 fi
-if [[ ! -x .tools/node_modules/.bin/node || ! -x .tools/node_modules/.bin/pnpm ]]; then
-  npm install --prefix .tools --no-audit --no-fund node@24 pnpm@10.28.2
-fi
-export PATH="$PWD/.tools/node_modules/.bin:$PATH"
-node --version
-pnpm --version
-pnpm install
-pnpm typecheck
+pnpm install --frozen-lockfile
+pnpm --filter @snowball/api exec prisma generate
+pnpm check
 pnpm check:expo
 if docker info >/dev/null 2>&1; then
   docker compose up -d --wait

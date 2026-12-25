@@ -1,0 +1,12 @@
+{
+  "canvas": "#0A0A0A",
+  "surface": "#161616",
+  "line": "#27272A",
+  "track": "#343437",
+  "ink": "#FAFAFA",
+  "subtle": "#D4D4D8",
+  "muted": "#A1A1AA",
+  "accent": "#FF6B00",
+  "highlight": "#FF914D",
+  "tint": "#341C0E"
+}

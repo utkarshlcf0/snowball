@@ -4,7 +4,8 @@
   "private": true,
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit --strict src/index.ts"
+    "typecheck": "tsc --noEmit",
+    "check": "eslint . && pnpm typecheck"
   },
   "devDependencies": {
     "typescript": "~5.9.3"

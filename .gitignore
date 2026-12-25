@@ -1,6 +1,7 @@
 *.sqlite3*
 __pycache__/
 *.ods
+apps/api/src/generated/prisma/
 .env
 .env.*
 !.env.example
@@ -21,4 +22,12 @@ credentials.json
 *.key
 .aws/
 .codex/
+.codex-attachments/
 .agents/
+.neon
+client_secret*.json
+*.dump
+*.sql.gz
+
+/snowball-preview.json*
+/snowball-preview-trees.json*

@@ -1,11 +1,9 @@
-import { Client } from "pg";
+import { prisma } from "../modules/common/database/index.js";
 
-const client = new Client({ connectionString: process.env.DATABASE_URL });
-await client.connect();
 try {
-  const result = await client.query("SELECT current_database() AS name");
-  if (result.rows[0]?.name !== "snowball") throw new Error("Unexpected database");
-  console.log("Connected to PostgreSQL database snowball");
+  const [database] = await prisma.$queryRaw<{ name: string }[]>`SELECT current_database() AS name`;
+  if (database?.name !== "snowball") throw new Error("Unexpected database");
+  console.log("Connected to PostgreSQL database snowball through Prisma");
 } finally {
-  await client.end();
+  await prisma.$disconnect();
 }

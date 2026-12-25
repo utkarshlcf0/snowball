@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Assistance {
+  NONE
+  HINT
+  SOLUTION
+}
+
+enum Hiccups {
+  NONE
+  MINOR
+  MAJOR
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  googleId  String   @unique
+  email     String   @unique
+  name      String
+  avatarUrl String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  sessions        Session[]
+  attempts        Attempt[]
+  starredProblems StarredProblem[]
+}
+
+model Session {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @db.Uuid
+  refreshTokenHash String   @unique
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt        DateTime @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Topic {
+  id       Int    @id
+  name     String
+  position Int    @unique
+
+  problems ProblemTopic[]
+}
+
+model Problem {
+  id          Int        @id
+  title       String
+  difficulty  Difficulty
+  practiceUrl String?
+
+  topics    ProblemTopic[]
+  attempts  Attempt[]
+  starredBy StarredProblem[]
+}
+
+model ProblemTopic {
+  topicId   Int
+  problemId Int
+  position  Int
+
+  topic   Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, problemId])
+  @@unique([topicId, position])
+  @@index([problemId])
+}
+
+model Attempt {
+  /// The client reuses this UUID for every retry of the same submission.
+  id          String      @id @db.Uuid
+  userId      String      @db.Uuid
+  problemId   Int
+  attemptedAt DateTime    @default(now()) @db.Timestamptz(3)
+  assistance  Assistance
+  hiccups     Hiccups
+  notes       String?
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Restrict)
+
+  @@index([userId, problemId, attemptedAt, id])
+}
+
+model StarredProblem {
+  userId    String   @db.Uuid
+  problemId Int
+  starredAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@id([userId, problemId])
+}
