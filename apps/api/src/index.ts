@@ -16,15 +16,21 @@ app.get("/health", (_request, response) => {
   response.json({ status: "ok" } satisfies HealthResponse);
 });
 
+const production = process.env.NODE_ENV === "production";
+const port = production ? Number(process.env.PORT ?? 3000) : 3000;
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be an integer between 1 and 65535");
+}
+
 function listen(host: string) {
-  app.listen(3000, host, () => {
-    console.log(`Snowball API listening at http://${host}:3000/health`);
+  app.listen(port, host, () => {
+    console.log(`Snowball API listening at http://${host}:${port}/health`);
   });
 }
 
-listen("127.0.0.1");
+listen(production ? "0.0.0.0" : "127.0.0.1");
 const wifiHost = process.env.DEV_WIFI_HOST;
-if (process.env.NODE_ENV !== "production" && wifiHost) {
+if (!production && wifiHost) {
   const connected = Object.values(networkInterfaces()).some(addresses =>
     addresses?.some(entry => !entry.internal && entry.family === "IPv4" && entry.address === wifiHost)
   );
