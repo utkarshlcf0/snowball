@@ -4,7 +4,7 @@
 
 Loop keeps the internal project name `snowball` for the repository, packages, database, URL schemes and EAS project.
 
-The API supports health checks, Google sign-in, session refresh and logout. Loop Dev supports Google sign-in, restores saved sessions on startup and opens Home after sign-in. The Problems tab lists collapsed topics in sheet order. Use All, Unsolved, Solved or Starred to narrow the list. Expanding a topic closes the previous one and shows the first 10 matching problems. Filter by difficulty or tap Show more to reveal the next batch. Lists stay cached across collapses and tab switches until sign-out or app restart. Pull down to refresh progress, tap a heatmap day for activity counts, or tap the avatar to sign out. Tap a recent attempt or a problem row to see the practice link, progress and newest-first history. Back returns to your previous screen. See [SPEC.md](SPEC.md).
+The API supports health checks, Google sign-in, session refresh and logout. Loop Dev supports Google sign-in, restores saved sessions on startup and opens Home after sign-in. The Problems tab lists collapsed topics in sheet order. Use All, Unsolved, Solved or Starred to narrow the list. Expanding a topic closes the previous one and shows the first 10 matching problems. Filter by difficulty or tap Show more to reveal the next batch. Lists stay cached across collapses and tab switches until sign-out or app restart. Pull down to refresh progress, tap a heatmap day to see solves and revisions, or tap the avatar to sign out. Tap a recent attempt or a problem row to see the practice link, progress and newest-first history. Back returns to your previous screen. See [SPEC.md](SPEC.md).
 
 ### Stars and logging
 
@@ -90,6 +90,8 @@ Run `pnpm --filter @snowball/api test:auth` against the migrated local database.
 ## Dashboard
 
 Send `GET /api/v1/dashboard` with `Authorization: Bearer <accessToken>`. It returns overall and per-difficulty progress, today’s solves and revisions, current and best streaks, five recent attempts, ordered topic progress and active dates in the rolling 365-day window. Local dates use Asia/Kolkata. Each recent attempt has a `problemId` for opening details.
+
+Send `GET /api/v1/dashboard/activity?date=YYYY-MM-DD` with the same authorization header to list that day’s `solved` and `revisions` attempts in Asia/Kolkata. Each row includes the attempt ID, problem ID and title. Each list is newest first and can be empty. Tap a row to open the problem. Use **+ N more** to expand longer lists.
 
 Run `pnpm --filter @snowball/api test:dashboard` after seeding the local catalog. The test creates and removes two temporary users and their attempts.
 
