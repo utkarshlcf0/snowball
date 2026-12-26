@@ -4,7 +4,7 @@ import { isRunningInExpoGo } from "expo";
 import Constants from "expo-constants";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TurboModuleRegistry, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, TurboModuleRegistry, View } from "react-native";
 import { SessionContext } from "../../session/context";
 import { createSession, endSession, restoreSession, type Session } from "../../session";
 
@@ -129,19 +129,31 @@ export default function SignInScreen({ children }: { children: React.ReactNode }
               </Pressable>
             </>
           ) : google ? (
-            <google.GoogleSigninButton
-              size={google.GoogleSigninButton.Size.Wide}
-              color="light"
-              style={{ width: "100%" }}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={busy ? "Signing in" : "Continue with Google"}
+              accessibilityState={{ busy, disabled: busy }}
+              className="min-h-14 w-full max-w-[320px] flex-row items-center justify-center gap-3 rounded-full border border-[#8E918F] bg-[#131314] px-5 py-3 active:bg-line"
               disabled={busy}
               onPress={signIn}
-            />
+            >
+              {busy ? (
+                <ActivityIndicator color={colors.accent} />
+              ) : (
+                // Show only the centered G from Google's 40 dp dark button asset.
+                <View className="h-5 w-5 items-center justify-center overflow-hidden">
+                  <Image source={require("../../../../assets/google-g.png")} style={{ width: 40, height: 40 }} />
+                </View>
+              )}
+              <Text className="shrink text-center text-base font-medium text-[#E3E3E3]">
+                {busy ? "Signing in…" : "Continue with Google"}
+              </Text>
+            </Pressable>
           ) : (
             <Text className="text-center text-subtle">
               {signInUnavailableMessage()}
             </Text>
           )}
-          {busy && <ActivityIndicator className="mt-5" color={colors.accent} accessibilityLabel="Signing in" />}
           {error && (
             <Text accessibilityRole="alert" className="mt-5 text-center text-rose-300">{error}</Text>
           )}

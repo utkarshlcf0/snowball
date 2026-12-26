@@ -46,9 +46,8 @@ export default function InfinityLoader() {
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading dashboard"
       className="flex-1 items-center justify-center" style={{ minHeight: 80 }}>
-      {/* Undo the tilt baked into the logo so the loader sits horizontally. */}
       <Image source={require("../../../../../../assets/loop.png")}
-        style={{ width: 64, height: 44, transform: [{ rotate: "16deg" }], tintColor: reducedMotion ? colors.accent : colors.track }} />
+        style={{ width: 64, height: 44, tintColor: reducedMotion ? colors.accent : colors.track }} />
       {!reducedMotion && (
         <View style={{ position: "absolute", width: 64, height: 44, alignItems: "center", justifyContent: "center" }}>
           {Array.from({ length: 16 }, (_, index) => (

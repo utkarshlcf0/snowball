@@ -1,5 +1,6 @@
 import colors from "@/modules/common/theme/colors.json";
 import { calendarWeeks } from "./calendar";
+import DayActivitySheet from "./components/DayActivitySheet";
 import { memo, useRef, useState } from "react";
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import type { DashboardResponse } from "@snowball/shared";
@@ -13,6 +14,7 @@ type Props = Pick<DashboardResponse, "heatmap"> & { today: string };
 function ActivityHeatmap({ heatmap, today }: Props) {
   const scroll = useRef<ScrollViewInstance>(null);
   const [selected, setSelected] = useState(today);
+  const [open, setOpen] = useState(false);
   const counts = new Map(heatmap.map(day => [day.date, day]));
   const active = counts.get(selected);
   const weeks = calendarWeeks(today);
@@ -58,7 +60,10 @@ function ActivityHeatmap({ heatmap, today }: Props) {
                       accessibilityRole="button"
                       accessibilityState={{ selected: date === selected }}
                       accessibilityLabel={`${date}, ${total} attempts`}
-                      onPress={() => setSelected(date)}
+                      onPress={() => {
+                        setSelected(date);
+                        setOpen(true);
+                      }}
                       style={{ padding: 2 }}
                     >
                       <View style={{
@@ -77,6 +82,10 @@ function ActivityHeatmap({ heatmap, today }: Props) {
       <Text accessibilityLiveRegion="polite" className="mt-3 text-sm text-subtle">
         {label}  ·  {active?.solved ?? 0} solved  ·  {active?.revisions ?? 0} revised
       </Text>
+      {open && (
+        <DayActivitySheet key={selected} date={selected} solved={active?.solved ?? 0}
+          revisions={active?.revisions ?? 0} onClose={() => setOpen(false)} />
+      )}
     </View>
   );
 }

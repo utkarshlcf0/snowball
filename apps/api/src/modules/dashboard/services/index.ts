@@ -1,5 +1,27 @@
-import type { DashboardResponse, Difficulty } from "@snowball/shared";
+import type { DashboardResponse, DayActivityResponse, DayAttempt, Difficulty } from "@snowball/shared";
 import { prisma } from "../../common/database/index.js";
+
+export async function getDayActivity(userId: string, date: string): Promise<DayActivityResponse> {
+  // Number the full history before filtering so earlier solves still count.
+  const rows = await prisma.$queryRaw<(DayAttempt & { revision: boolean })[]>`
+    WITH numbered AS (
+      SELECT id, "problemId", "attemptedAt",
+        row_number() OVER (PARTITION BY "problemId" ORDER BY "attemptedAt", id) > 1 AS revision
+      FROM "Attempt"
+      WHERE "userId" = ${userId}::uuid
+    )
+    SELECT n.id, n."problemId", p.title, n.revision
+    FROM numbered n JOIN "Problem" p ON p.id = n."problemId"
+    WHERE (n."attemptedAt" AT TIME ZONE 'Asia/Kolkata')::date = ${date}::date
+    ORDER BY n."attemptedAt" DESC, n.id DESC
+  `;
+  const activity: DayActivityResponse = { solved: [], revisions: [] };
+  for (const { revision, ...attempt } of rows) {
+    if (revision) activity.revisions.push(attempt);
+    else activity.solved.push(attempt);
+  }
+  return activity;
+}
 
 type DashboardRow = Pick<DashboardResponse, "topics" | "recentAttempts" | "heatmap"> & {
   levels: { difficulty: Difficulty; solved: number; total: number }[];

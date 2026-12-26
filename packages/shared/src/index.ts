@@ -38,6 +38,9 @@ export type TopicProblemsResponse = {
 };
 type Activity = { solved: number; revisions: number };
 
+export type DayAttempt = { id: string; problemId: number; title: string };
+export type DayActivityResponse = { solved: DayAttempt[]; revisions: DayAttempt[] };
+
 export type DashboardResponse = {
   progress: Progress & { difficulty: Record<Difficulty, Progress> };
   today: Activity;
