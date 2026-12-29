@@ -67,6 +67,20 @@ Install Android platform tools and enable Wireless debugging on your phone. Run 
 
 If platform tools are on your PATH, use `adb` instead. Repeat the connection and forwarding steps after disconnecting. Start `pnpm dev` and open Loop Dev. Metro serves the bundle over Wi-Fi. Sign-in uses the forwarded API at `http://127.0.0.1:3000`. Expo Go cannot run native Google sign-in.
 
+### Loop Web development
+
+Use the API configuration below. Add both `http://localhost` and `http://localhost:5173` to the development Web OAuth client's authorized JavaScript origins. Start the API with `pnpm dev:api` and run `pnpm dev:web` in another terminal. Open `http://localhost:5173`. Vite proxies `/api/v1` to the API on port 3000 while preserving the browser host for origin validation.
+
+During development Vite reads the public client ID from `apps/api/.env.local`. Supply `GOOGLE_WEB_CLIENT_ID` in the build environment for `pnpm --filter @snowball/web build`. Never expose the API signing key or database credentials to the client.
+
+Browser auth requests include `X-Loop-Client: web` and must come from the same origin. Express sets a 30-day HttpOnly refresh cookie scoped to `/api/v1/auth` with SameSite=Lax and Secure in production. The browser keeps the access token in memory. Reloading rotates the cookie and fetches the user profile. Logout revokes the session and expires the cookie. Mobile clients continue using the JSON tokens described below.
+
+### Web end-to-end test
+
+Run `pnpm --filter @snowball/web test:e2e` with a migrated, seeded local PostgreSQL database. The test uses Chromium, Chrome or Brave. Set `CHROMIUM_PATH` if the browser is outside the standard Linux paths.
+
+The suite builds the web app in a temporary directory and starts an isolated Express server on loopback. It simulates the Google identity provider with a temporary signing key. The browser uses real Loop endpoints and cookies. The test checks saved attempts, retries, dashboard counts, logout and account isolation, then deletes its two temporary accounts and their activity.
+
 ### Google sign-in
 
 In the ignored `apps/api/.env.local`, set `GOOGLE_WEB_CLIENT_ID` to the development Web OAuth client ID and `JWT_SECRET` to a random signing key. Generate a new development key with `openssl rand -hex 32` on first setup. Restart the API after changes.

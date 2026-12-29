@@ -4,6 +4,7 @@ import { signAccessToken } from "../../common/accessToken/index.js";
 import type { GoogleSignInResponse, RefreshResponse, UserProfile } from "@snowball/shared";
 import { prisma } from "../../common/database/index.js";
 
+export const sessionLifetimeMs = 30 * 24 * 60 * 60 * 1000;
 const google = new OAuth2Client();
 const profileFields = { id: true, email: true, name: true, avatarUrl: true } as const;
 
@@ -76,7 +77,7 @@ function newRefreshToken() {
     refreshToken,
     data: {
       refreshTokenHash: hashToken(refreshToken),
-      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(Date.now() + sessionLifetimeMs),
     },
   };
 }
