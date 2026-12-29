@@ -54,7 +54,20 @@ test("Loop Web with local Express and PostgreSQL", async t => {
       await button("Continue with Google").waitFor();
       assert.equal((await page.context().cookies()).some(c => c.name === "loop_refresh"), false);
     }
-    await page.goto(api.url);
+    const health = await page.request.get(api.url + "/health");
+    assert.deepEqual(await health.json(), { status: "ok" });
+    for (const path of ["/api/v1/missing", "/assets/missing.js", "/.env"]) {
+      assert.equal((await page.request.get(api.url + path)).status(), 404);
+    }
+    assert.equal((await page.request.get(api.url + "/api/v1/dashboard")).status(), 401);
+    const home = await page.goto(api.url);
+    assert.equal(home.status(), 200);
+    assert.equal(home.headers()["cache-control"], "no-cache");
+    const bundleUrl = await page.locator('script[src^="/assets/"]').getAttribute("src");
+    const bundle = await page.request.get(api.url + bundleUrl);
+    assert.equal(bundle.status(), 200);
+    assert.match(bundle.headers()["cache-control"], /immutable/);
+    t.diagnostic("Static files, cache headers, health and protected API routes passed");
     await button("Continue with Google").click();
     await today.waitFor();
     const cookie = (await page.context().cookies()).find(c => c.name === "loop_refresh");

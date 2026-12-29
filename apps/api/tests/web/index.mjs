@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import express from "express";
 import { OAuth2Client } from "google-auth-library";
 import { exportSPKI, generateKeyPair, SignJWT } from "jose";
 import { prisma } from "../../src/modules/common/database/index.ts";
-import { authRouter } from "../../src/modules/auth/routes/index.ts";
-import { dashboardRouter } from "../../src/modules/dashboard/routes/index.ts";
-import { problemsRouter } from "../../src/modules/problems/routes/index.ts";
-import { topicsRouter } from "../../src/modules/topics/routes/index.ts";
+import { createApp } from "../../src/app/index.ts";
 
 export async function startTestApi(t, dist) {
   const db = new URL(process.env.DATABASE_URL);
@@ -17,10 +13,7 @@ export async function startTestApi(t, dist) {
 
   const subjects = [randomUUID(), randomUUID()];
   const testUsers = { googleId: { in: subjects } };
-  const server = express()
-    .use("/api/v1", authRouter, dashboardRouter, topicsRouter, problemsRouter)
-    .use(express.static(dist))
-    .listen(0, "127.0.0.1");
+  const server = createApp(dist).listen(0, "127.0.0.1");
   t.after(async () => {
     server.close();
     try {
