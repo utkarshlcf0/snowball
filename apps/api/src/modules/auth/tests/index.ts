@@ -152,4 +152,42 @@ test("Google sign-in verifies credentials and separates accounts", async (t) => 
     assert.equal((await refresh(secondDevice.refreshToken)).status, 200);
     assert.equal((await refresh(other.refreshToken)).status, 200);
   });
+
+  await t.test("web cookies are same-origin, rotate once and never enter JSON", async () => {
+    function web(path: string, cookie = "", body = {}, origin = new URL(url).origin) {
+      return fetch(new URL(path, url), {
+        method: "POST",
+        headers: { Origin: origin, Cookie: cookie, "X-Loop-Client": "web", "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    }
+
+    const credentials = { idToken: await token(ids[0]) };
+    assert.equal((await web("google", "", credentials, "https://foreign.example")).status, 403);
+    const login = await web("google", "", credentials);
+    assert.equal(login.status, 200);
+    const browserSession = await login.json();
+    assert.equal(browserSession.user.id, first.user.id);
+    assert.equal(browserSession.refreshToken, undefined);
+    const setCookie = login.headers.get("set-cookie")!;
+    assert.match(setCookie, /HttpOnly/);
+    assert.match(setCookie, /SameSite=Lax/);
+    assert.match(setCookie, /Max-Age=2592000/);
+    assert.match(setCookie, /Path=\/api\/v1\/auth/);
+    const cookie = setCookie.split(";")[0];
+    assert.equal((await web("refresh", "", { refreshToken: cookie.split("=")[1] })).status, 401);
+    assert.equal((await web("logout", cookie, {}, "https://foreign.example")).status, 403);
+    const refreshed = await web("refresh", "other=a; " + cookie);
+    assert.equal(refreshed.status, 200);
+    const result = await refreshed.json();
+    assert.equal(result.refreshToken, undefined);
+    assert.equal((await me("Bearer " + result.accessToken)).status, 200);
+    const rotated = refreshed.headers.get("set-cookie")!.split(";")[0];
+    assert.notEqual(cookie, rotated);
+    assert.equal((await web("refresh", cookie)).status, 401);
+    const logout = await web("logout", rotated);
+    assert.equal(logout.status, 204);
+    assert.match(logout.headers.get("set-cookie")!, /Expires=Thu, 01 Jan 1970/);
+    assert.equal((await web("refresh", rotated)).status, 401);
+  });
 });
