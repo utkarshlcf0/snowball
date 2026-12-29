@@ -12,7 +12,7 @@
     "db:check": "node --env-file=../../.env --import tsx src/dbCheck/index.ts",
     "db:seed": "node --env-file=../../.env --import tsx src/seed/index.ts",
     "check": "eslint . && pnpm typecheck",
-    "build": "prisma generate && pnpm --filter @snowball/shared check && pnpm check && tsc -p tsconfig.build.json"
+    "build": "prisma generate && pnpm --filter @snowball/shared check && pnpm check && tsc -p tsconfig.build.json && pnpm --filter @snowball/web build"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

@@ -14,7 +14,7 @@
     "dev:mobile:go": "pnpm --filter @snowball/mobile start:go",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm -r check",
-    "build": "pnpm -r build",
+    "build": "pnpm --filter @snowball/api --filter @snowball/mobile run build",
     "check:expo": "pnpm --filter @snowball/mobile exec expo install --check",
     "check:db": "pnpm --filter @snowball/api db:check"
   },

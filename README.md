@@ -75,6 +75,12 @@ During development Vite reads the public client ID from `apps/api/.env.local`. S
 
 Browser auth requests include `X-Loop-Client: web` and must come from the same origin. Express sets a 30-day HttpOnly refresh cookie scoped to `/api/v1/auth` with SameSite=Lax and Secure in production. The browser keeps the access token in memory. Reloading rotates the cookie and fetches the user profile. Logout revokes the session and expires the cookie. Mobile clients continue using the JSON tokens described below.
 
+### Railway deployment
+
+Use the repository root as the service root. Build with `pnpm --filter @snowball/api build` and start with `node apps/api/dist/index.js`. Keep the health check at `/health`. The API build also produces `apps/web/dist`. With `NODE_ENV=production`, Express serves Loop at `/` and the API at `/api/v1` on the same host. Home and Problems use hash navigation.
+
+Set `GOOGLE_WEB_CLIENT_ID` for both build and runtime. Add the exact public HTTPS origin (scheme and hostname only) to that production Web client's authorized JavaScript origins in Google Cloud. Keep `DATABASE_URL` and `JWT_SECRET` server-side. After a deployment, verify the homepage, `/health`, Google sign-in, session restoration after a reload and sign-out.
+
 ### Web end-to-end test
 
 Run `pnpm --filter @snowball/web test:e2e` with a migrated, seeded local PostgreSQL database. The test uses Chromium, Chrome or Brave. Set `CHROMIUM_PATH` if the browser is outside the standard Linux paths.
@@ -153,7 +159,7 @@ Google Cloud setup is separate. Register the Android package with the SHA-1 fing
 
 Run `pnpm check` for ESLint and strict TypeScript checks across all three workspaces. Run `pnpm check:expo` and `pnpm check:db` to verify Expo dependencies and database connectivity.
 
-Run `pnpm build` to compile the API and export the Android bundle. To build just one app, run `pnpm --filter @snowball/api build` or `pnpm --filter @snowball/mobile build`. Each build checks the app and shared package. Both EAS profiles run the mobile checks after dependency installation. Direct `expo export` bypasses the workspace checks.
+Run `pnpm build` to build the API, web app and Android bundle. Use `pnpm --filter @snowball/api build` for the combined Railway build or `pnpm --filter @snowball/mobile build` for Android alone. Both EAS profiles run the mobile checks after dependency installation. Direct `expo export` bypasses the workspace checks.
 
 Explicit `any`, `@ts-ignore` and `@ts-nocheck` fail the checks. Use `@ts-expect-error` only with an explanation of at least 10 characters. Remove it once the next line compiles without it.
 
